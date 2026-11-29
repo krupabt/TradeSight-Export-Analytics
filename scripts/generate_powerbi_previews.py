@@ -91,7 +91,7 @@ def render_page1():
     ax2.set_title("Delivery SLA Compliance Breakdown", fontsize=11, fontweight="bold", color=NAVY, loc="left", pad=5)
     
     # Chart 3: Top Categories Revenue Bar (Bottom Right)
-    ax3 = fig.add_axes([0.60, 0.10, 0.36, 0.25])
+    ax3 = fig.add_axes([0.64, 0.10, 0.32, 0.25])
     set_style(fig, ax3)
     cats = ["Industrial Machinery", "Pharmaceuticals", "Chemicals", "Electronics", "Packaging"]
     revs = [58.2, 52.4, 47.9, 41.5, 36.8]
@@ -207,7 +207,7 @@ def render_page4():
     draw_kpi_card(fig, [0.76, 0.73, 0.20, 0.10], "Data Quality Exceptions", "44 Records", "2 Over-Returns, 42 Timeline Issues", DANGER)
     
     # Left: Category Return Rate % Bar
-    ax1 = fig.add_axes([0.04, 0.10, 0.44, 0.58])
+    ax1 = fig.add_axes([0.08, 0.10, 0.40, 0.58])
     set_style(fig, ax1)
     cats = ["Packaging", "Chemicals", "Industrial Machinery", "Electronic Components", "Textiles", "Food Ingredients", "Raw Materials", "Pharmaceuticals"]
     rates = [1.85, 1.62, 1.45, 1.20, 0.95, 0.82, 0.65, 0.42]
