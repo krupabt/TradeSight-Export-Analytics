@@ -18,7 +18,7 @@
 ## 2. Abstract
 TradeSight Export Analytics is an end-to-end data analytics and business intelligence platform designed and implemented for Cynaris Solutions Private Limited during a 3-month Data Analyst internship. The platform addresses critical challenges in international export operations: tracking large-scale B2B revenue realization across multi-crore transactions, detecting logistics SLA breaches, monitoring product return anomalies, segmenting commercial buyer purchasing behaviors (RFM-V), simulating foreign exchange volatility risks, and automating weekly compliance exception reports. 
 
-The application utilizes a production-grade technology stack comprising Python, Pandas, NumPy, SQL, Pytest, React.js, Vite, Recharts, and Microsoft Power BI (Power Query, DAX, Tabular Object Model). Built strictly on ground-truth commercial datasets (600 export orders totaling ₹396.88 Crore, 200 customer accounts, and 50 product SKUs), the system eliminates data fabrication, enforces automated regression validation (54 passing automated unit and integration tests), and provides both an interactive web platform deployed on Vercel and an enterprise 5-page Power BI reporting project.
+The application utilizes a production-grade technology stack comprising Python, Pandas, NumPy, SQL, Pytest, React.js, Vite, Recharts, and Microsoft Power BI (Power Query, DAX, Tabular Object Model). Built strictly on ground-truth commercial datasets (600 export orders totaling ₹396.88 Crore, 200 customer accounts, and 50 product SKUs), the system eliminates data fabrication, enforces automated regression validation (57 passing automated unit and integration tests), and provides both an interactive web platform deployed on Vercel and an enterprise 5-page Power BI reporting project.
 
 ---
 
@@ -63,7 +63,7 @@ International export operations involve substantial capital commitments, volatil
 * **Operating System:** Windows 10/11, macOS, or Ubuntu Linux 22.04 LTS
 * **Python Runtime:** Python 3.10 to 3.12 (64-bit)
 * **Node.js Runtime:** Node.js v18.x or v20.x with npm 9+
-* **Business Intelligence:** Microsoft Power BI Desktop (Optional for authoring; project files supplied in open `.pbip` and JSON formats)
+* **Business Intelligence:** Microsoft Power BI Desktop (Installed & Operational; Microsoft Power BI Desktop 2.160.1151.0 / Analysis Services VertiPaq Engine 17.0.97.16)
 * **Version Control & Hosting:** Git, GitHub, GitHub Actions, Vercel Edge Network
 
 ---
@@ -356,7 +356,7 @@ Configured via `src/reporting.py`, `src/pipeline.py`, and `.github/workflows/wee
 ---
 
 ## 20. Testing Methodology
-* **Pytest Test Suites (8 Suites, 54 Automated Tests):**
+* **Pytest Test Suites (8 Suites, 57 Automated Tests):**
   1. `test_fx_analytics.py` (11 tests): Invoice revaluation, portfolio sensitivity, bounds, zero shocks, error validation.
   2. `test_metrics.py` (6 tests): Baseline KPIs, safe division, monthly trends, category and terms aggregations.
   3. `test_pipeline.py` (3 tests): Full pipeline run, idempotency, data cleaning and non-destructive tag integrity.

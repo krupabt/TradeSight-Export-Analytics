@@ -83,7 +83,7 @@
 * **Automation & Cloud Hosting:** GitHub Actions (Cron & Dispatch with exception email attachments), Git, Vercel Edge CDN
 
 ### Presentation Speaking Script
-> "The technology stack was selected for production stability and accuracy. Python and Pandas power data transformations; SQL provides structured verification; React and Recharts deliver an intuitive, responsive web experience; and Microsoft Power BI provides deep business intelligence modeling with 47 DAX measures. Every build and analytical calculation is validated by 54 automated Pytest test cases with a 100% pass rate."
+> "The technology stack was selected for production stability and accuracy. Python and Pandas power data transformations; SQL provides structured verification; React and Recharts deliver an intuitive, responsive web experience; and Microsoft Power BI provides deep business intelligence modeling with 47 DAX measures. Every build and analytical calculation is validated by 57 automated Pytest test cases with a 100% pass rate."
 
 ---
 
@@ -133,7 +133,7 @@
 
 ## Slide 9: Testing, Validation & Production Deployment
 ### Slide Content
-* **Automated Regression Testing:** 54 Pytest unit tests spanning metrics, data validation, pipeline idempotency, statistical deep-dive, FX scenarios, reporting attachments, and Power BI schemas (100% pass rate)
+* **Automated Regression Testing:** 57 Pytest unit tests spanning metrics, data validation, pipeline idempotency, statistical deep-dive, FX scenarios, reporting attachments, and Power BI schemas (100% pass rate)
 * **Production Web Build:** Bundled with Vite 5 (`dist/index.html` + optimized assets) with zero errors
 * **Vercel Edge Deployment:** Deployed to `tradesight-export-analytics.vercel.app` with custom Cache-Control headers preventing stale cache hits
 * **Cross-Device Verification:** Inspected across Desktop (1440x900), Laptop (1280x800), Projector (1024x768), and Mobile (375x667)

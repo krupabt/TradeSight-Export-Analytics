@@ -1,6 +1,6 @@
 {
   "name": "TradeSight_Analytics",
-  "compatibilityLevel": 1550,
+  "compatibilityLevel": 1606,
   "model": {
     "culture": "en-US",
     "dataSources": [
@@ -171,7 +171,7 @@
           },
           {
             "name": "On-Time Deliveries",
-            "expression": "CALCULATE(COUNTROWS(Fact_Orders), Fact_Orders[on_time_delivery] = 1)",
+            "expression": "CALCULATE(\n    COUNTROWS(Fact_Orders),\n    Fact_Orders[on_time_delivery] = 1\n)",
             "formatString": "#,##0"
           },
           {
@@ -181,7 +181,7 @@
           },
           {
             "name": "Delayed Shipments",
-            "expression": "CALCULATE(COUNTROWS(Fact_Orders), Fact_Orders[on_time_delivery] = 0)",
+            "expression": "CALCULATE(\n    COUNTROWS(Fact_Orders),\n    Fact_Orders[on_time_delivery] = 0\n)",
             "formatString": "#,##0"
           },
           {
@@ -196,7 +196,7 @@
           },
           {
             "name": "Median Transit Days",
-            "expression": "MEDIAN(Fact_Orders[delivery_days])",
+            "expression": "MEDIAN(Fact_Orders[delivery_days])\nDeliveries Under SLA (<=20 Days) = \nCALCULATE(\n    COUNTROWS(Fact_Orders),\n    Fact_Orders[delivery_days] <= 20\n)",
             "formatString": "0.0"
           },
           {
@@ -206,7 +206,7 @@
           },
           {
             "name": "Repeat Buyer Orders",
-            "expression": "CALCULATE(COUNTROWS(Fact_Orders), Fact_Orders[repeat_buyer] = 1)",
+            "expression": "CALCULATE(\n    COUNTROWS(Fact_Orders),\n    Fact_Orders[repeat_buyer] = 1\n)",
             "formatString": "#,##0"
           },
           {
@@ -216,8 +216,112 @@
           },
           {
             "name": "Invalid Return Records",
-            "expression": "CALCULATE(COUNTROWS(Fact_Orders), Fact_Orders[return_qty] > Fact_Orders[quantity_units])",
+            "expression": "CALCULATE(\n    COUNTROWS(Fact_Orders),\n    Fact_Orders[return_qty] > Fact_Orders[quantity_units]\n)",
             "formatString": "#,##0"
+          },
+          {
+            "name": "Estimated FX Gain Loss (Cr)",
+            "expression": "DIVIDE([Estimated FX Gain Loss (INR)], 10000000, 0)",
+            "formatString": "#,##0.00"
+          },
+          {
+            "name": "Estimated FX Gain Loss (INR)",
+            "expression": "[Simulated Portfolio Revenue (INR)] - [Total Export Revenue]",
+            "formatString": "#,##0.00"
+          },
+          {
+            "name": "First-Time Buyer Order Rate %",
+            "expression": "DIVIDE([First-Time Buyer Orders], [Total Orders], 0) * 100",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "First-Time Buyer Orders",
+            "expression": "[Total Orders] - [Repeat Buyer Orders]",
+            "formatString": "#,##0"
+          },
+          {
+            "name": "High-Value Orders Count",
+            "expression": "CALCULATE(\n    COUNTROWS(Fact_Orders),\n    Fact_Orders[total_value_inr] >= 10000000\n)",
+            "formatString": "\u20b9#,##0.00"
+          },
+          {
+            "name": "High-Value Revenue Contribution %",
+            "expression": "DIVIDE(\n    CALCULATE([Total Export Revenue], Fact_Orders[total_value_inr] >= 10000000),\n    [Total Export Revenue],\n    0\n) * 100",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Invalid Return Units",
+            "expression": "CALCULATE(\n    SUM(Fact_Orders[return_qty]),\n    Fact_Orders[return_qty] > Fact_Orders[quantity_units]\n)",
+            "formatString": "#,##0"
+          },
+          {
+            "name": "Order Return Rate %",
+            "expression": "DIVIDE([Orders with Returns], [Total Orders], 0) * 100",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Orders with Returns",
+            "expression": "CALCULATE(\n    COUNTROWS(Fact_Orders),\n    Fact_Orders[return_qty] > 0\n)",
+            "formatString": "#,##0"
+          },
+          {
+            "name": "SLA Compliance Rate %",
+            "expression": "DIVIDE([Deliveries Under SLA (<=20 Days)], [Total Orders], 0) * 100",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Selected FX Shock %",
+            "expression": "SELECTEDVALUE(FX_Parameter[Shock_Pct], 0.0)",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Simulated Portfolio Revenue (Cr)",
+            "expression": "DIVIDE([Simulated Portfolio Revenue (INR)], 10000000, 0)",
+            "formatString": "#,##0.00"
+          },
+          {
+            "name": "Simulated Portfolio Revenue (INR)",
+            "expression": "[Total Export Revenue] * (1 + ([Selected FX Shock %] / 100))",
+            "formatString": "\u20b9#,##0.00"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Fact_Orders",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(\"D:/TradeSight-Export-Analytics/powerbi/data/Fact_Orders.csv\"),[Delimiter=\",\", Columns=21, Encoding=65001, QuoteStyle=QuoteStyle.None]),",
+                "    #\"Promoted Headers\" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    #\"Changed Type\" = Table.TransformColumnTypes(#\"Promoted Headers\",{",
+                "        {\"order_id\", type text},",
+                "        {\"buyer_id\", type text},",
+                "        {\"seller_id\", type text},",
+                "        {\"category\", type text},",
+                "        {\"order_date\", type date},",
+                "        {\"quantity_units\", Int64.Type},",
+                "        {\"unit_price_inr\", type number},",
+                "        {\"total_value_inr\", type number},",
+                "        {\"payment_terms\", type text},",
+                "        {\"delivery_days\", Int64.Type},",
+                "        {\"on_time_delivery\", Int64.Type},",
+                "        {\"return_qty\", Int64.Type},",
+                "        {\"repeat_buyer\", Int64.Type},",
+                "        {\"OrderDateKey\", Int64.Type},",
+                "        {\"Order_Year\", Int64.Type},",
+                "        {\"Order_Month\", type text},",
+                "        {\"Order_Quarter\", type text},",
+                "        {\"SLA_Status\", type text},",
+                "        {\"Has_Return\", type text},",
+                "        {\"Invalid_Return_Flag\", Int64.Type},",
+                "        {\"Value_Category\", type text}",
+                "    })",
+                "in",
+                "    #\"Changed Type\""
+              ]
+            }
           }
         ]
       },
@@ -299,13 +403,68 @@
           },
           {
             "name": "Catalogue Gross Margin %",
-            "expression": "AVERAGE(Dim_Products[Gross_Margin_Pct])",
+            "expression": "DIVIDE([Average Product MRP] - [Average Product COGS], [Average Product MRP], 0) * 100",
             "formatString": "0.00\\%"
           },
           {
             "name": "Total Warehouse Stock Units",
             "expression": "SUM(Dim_Products[Stock_Units])",
             "formatString": "#,##0"
+          },
+          {
+            "name": "Average Product COGS",
+            "expression": "AVERAGE(Dim_Products[COGS])",
+            "formatString": "#,##0.00"
+          },
+          {
+            "name": "Average Product MRP",
+            "expression": "AVERAGE(Dim_Products[MRP])",
+            "formatString": "#,##0.00"
+          },
+          {
+            "name": "Catalogue Average Cost Markup %",
+            "expression": "DIVIDE([Average Product MRP] - [Average Product COGS], [Average Product COGS], 0) * 100",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Total Stock Value (COGS)",
+            "expression": "SUM(Dim_Products[Total_Inventory_Value_COGS])",
+            "formatString": "\u20b9#,##0.00"
+          },
+          {
+            "name": "Total Stock Value (MRP)",
+            "expression": "SUM(Dim_Products[Total_Inventory_Value_MRP])",
+            "formatString": "\u20b9#,##0.00"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Dim_Products",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(\"D:/TradeSight-Export-Analytics/powerbi/data/Dim_Products.csv\"),[Delimiter=\",\", Columns=12, Encoding=65001, QuoteStyle=QuoteStyle.None]),",
+                "    #\"Promoted Headers\" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    #\"Changed Type\" = Table.TransformColumnTypes(#\"Promoted Headers\",{",
+                "        {\"Product_ID\", type text},",
+                "        {\"Name\", type text},",
+                "        {\"Category\", type text},",
+                "        {\"MRP\", type number},",
+                "        {\"COGS\", type number},",
+                "        {\"Stock_Units\", Int64.Type},",
+                "        {\"Avg_Monthly_Sales\", type number},",
+                "        {\"Gross_Margin_INR\", type number},",
+                "        {\"Gross_Margin_Pct\", type number},",
+                "        {\"Cost_Markup_Pct\", type number},",
+                "        {\"Total_Inventory_Value_COGS\", type number},",
+                "        {\"Total_Inventory_Value_MRP\", type number}",
+                "    })",
+                "in",
+                "    #\"Changed Type\""
+              ]
+            }
           }
         ]
       },
@@ -370,6 +529,52 @@
             "dataType": "string",
             "sourceColumn": "Status"
           }
+        ],
+        "partitions": [
+          {
+            "name": "Dim_Customers",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(\"D:/TradeSight-Export-Analytics/powerbi/data/Dim_Customers.csv\"),[Delimiter=\",\", Columns=11, Encoding=65001, QuoteStyle=QuoteStyle.None]),",
+                "    #\"Promoted Headers\" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    #\"Changed Type\" = Table.TransformColumnTypes(#\"Promoted Headers\",{",
+                "        {\"Customer_ID\", type text},",
+                "        {\"City\", type text},",
+                "        {\"Age_Band\", type text},",
+                "        {\"Gender\", type text},",
+                "        {\"Acquisition_Channel\", type text},",
+                "        {\"First_Purchase_Date\", type date},",
+                "        {\"Total_Orders\", Int64.Type},",
+                "        {\"Total_Revenue\", type number},",
+                "        {\"Last_Purchase_Date\", type date},",
+                "        {\"Churned\", Int64.Type},",
+                "        {\"Status\", type text}",
+                "    })",
+                "in",
+                "    #\"Changed Type\""
+              ]
+            }
+          }
+        ],
+        "measures": [
+          {
+            "name": "Churned Customer Count",
+            "expression": "CALCULATE(\n    COUNTROWS(Dim_Customers),\n    Dim_Customers[Churned] = 1\n)",
+            "formatString": "#,##0"
+          },
+          {
+            "name": "Customer Churn Rate %",
+            "expression": "DIVIDE([Churned Customer Count], [Total Customer Profiles], 0) * 100",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Total Customer Profiles",
+            "expression": "COUNTROWS(Dim_Customers)",
+            "formatString": "#,##0.00"
+          }
         ]
       },
       {
@@ -426,7 +631,36 @@
             "dataType": "int64",
             "sourceColumn": "IsWeekend"
           }
-        ]
+        ],
+        "partitions": [
+          {
+            "name": "Dim_Date",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(\"D:/TradeSight-Export-Analytics/powerbi/data/Dim_Date.csv\"),[Delimiter=\",\", Columns=10, Encoding=65001, QuoteStyle=QuoteStyle.None]),",
+                "    #\"Promoted Headers\" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    #\"Changed Type\" = Table.TransformColumnTypes(#\"Promoted Headers\",{",
+                "        {\"Date\", type date},",
+                "        {\"DateKey\", Int64.Type},",
+                "        {\"Year\", Int64.Type},",
+                "        {\"Quarter\", type text},",
+                "        {\"YearQuarter\", type text},",
+                "        {\"Month\", Int64.Type},",
+                "        {\"MonthName\", type text},",
+                "        {\"YearMonth\", type text},",
+                "        {\"DayOfWeek\", type text},",
+                "        {\"IsWeekend\", Int64.Type}",
+                "    })",
+                "in",
+                "    #\"Changed Type\""
+              ]
+            }
+          }
+        ],
+        "measures": []
       },
       {
         "name": "Dim_Proposed_Markets",
@@ -461,7 +695,32 @@
             "dataType": "string",
             "sourceColumn": "Target_Priority"
           }
-        ]
+        ],
+        "partitions": [
+          {
+            "name": "Dim_Proposed_Markets",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = Csv.Document(File.Contents(\"D:/TradeSight-Export-Analytics/powerbi/data/Dim_Proposed_Markets.csv\"),[Delimiter=\",\", Columns=6, Encoding=65001, QuoteStyle=QuoteStyle.None]),",
+                "    #\"Promoted Headers\" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+                "    #\"Changed Type\" = Table.TransformColumnTypes(#\"Promoted Headers\",{",
+                "        {\"Country\", type text},",
+                "        {\"ISO3\", type text},",
+                "        {\"Region\", type text},",
+                "        {\"Port_of_Discharge\", type text},",
+                "        {\"Incoterm\", type text},",
+                "        {\"Target_Priority\", type text}",
+                "    })",
+                "in",
+                "    #\"Changed Type\""
+              ]
+            }
+          }
+        ],
+        "measures": []
       }
     ],
     "relationships": [
@@ -472,6 +731,7 @@
         "toTable": "Dim_Date",
         "toColumn": "DateKey"
       }
-    ]
+    ],
+    "defaultPowerBIDataSourceVersion": "powerBI_V3"
   }
 }

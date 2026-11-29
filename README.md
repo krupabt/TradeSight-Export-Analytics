@@ -43,7 +43,7 @@ To run TradeSight locally for presentations (with 100% offline support):
 git clone https://github.com/krupabt/TradeSight-Export-Analytics.git
 cd TradeSight-Export-Analytics
 
-# 2. Run Python test suite (54 automated tests)
+# 2. Run Python test suite (57 automated tests)
 pytest -v
 
 # 3. Launch the presentation web dashboard

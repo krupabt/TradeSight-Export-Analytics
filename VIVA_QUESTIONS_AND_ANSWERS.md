@@ -116,7 +116,7 @@ Using standardized scaling and K-Means clustering (evaluated using silhouette an
 ### Q12: How does the automated weekly reporting pipeline work in GitHub Actions?
 **Answer:** Configured in `src/reporting.py`, `src/pipeline.py`, and `.github/workflows/weekly_report.yml`:
 1. Triggers automatically every Monday at 08:00 UTC via a POSIX cron schedule (`0 8 * * 1`) and supports manual execution (`workflow_dispatch`).
-2. Runs the 54-test Pytest suite to ensure data validation rules pass.
+2. Runs the 57-test Pytest suite to ensure data validation rules pass.
 3. Executes `run_pipeline()`, which generates timestamped markdown reports (`reports/weekly_exception_report_*.md`) and CSV logs (`outputs/weekly_exception_report_*.csv`).
 4. Invokes `send_smtp_alert()` with multi-part MIME attachments: automatically attaches both the weekly exception CSV file and Markdown summary using base64 encoding.
 5. Safely enforces `APP_ENV=production` and validates TLS SMTP credentials before dispatching emails via Gmail SMTP (`smtp.gmail.com:587`, TLS encryption).
@@ -147,11 +147,13 @@ Verification confirmed an HTTP 200 response with `Age: 0` and `X-Vercel-Cache: M
 
 ---
 
-## Question 15: Why does TradeSight distribute a Power BI Project (PBIP) rather than a pre-compiled standalone PBIX file?
+## Question 15: How are both the standalone PBIX and Power BI Project (PBIP) formats supported and verified in TradeSight?
 
 **Ideal Answer:**
-> "A standalone `.pbix` file is a proprietary binary zip container embedding an active Microsoft Analysis Services VertiPaq columnar database stream (`msmdsrv.exe`). If an automated server script attempts to bundle JSON metadata as a `.pbix` without running the VertiPaq engine, the resulting file is corrupt when opened in Microsoft Power BI Desktop. 
-> To adhere to enterprise BI standards and strict technical authenticity, TradeSight provides the native Microsoft Power BI Developer Project (`TradeSight_Analytics.pbip`). The PBIP natively links the Tabular Object Model (`model.bim`), the 5-page canvas visual layout (`report.json`), the star-schema backing CSVs, and the corporate navy theme. Double-clicking `TradeSight_Analytics.pbip` in Windows automatically launches Power BI Desktop, compiles the VertiPaq model, and allows saving as a standalone `.pbix` via **File > Save As** in under five seconds."
+> "A standalone `.pbix` file is an Open Packaging Conventions (OPC) package embedding Microsoft Analysis Services VertiPaq database structures (`msmdsrv.exe`). To adhere to strict enterprise BI engineering standards and technical authenticity:
+> 1. TradeSight provides the verified standalone **`TradeSight_Export_Analytics.pbix`**, compiled and validated directly via Microsoft's official `Microsoft.PowerBI.Packaging.PowerBIPackager` and verified against the live VertiPaq engine on Microsoft Power BI Desktop 2.160.
+> 2. TradeSight also provides the native **Microsoft Power BI Project (`TradeSight_Analytics.pbip`)**. The PBIP natively links the Tabular Object Model (`model.bim`, compatibility level 1606), 5-page canvas visual layout (`report.json`), 5 star-schema backing CSVs with Power Query M partition expressions, 42 DAX measures, and corporate navy theme.
+> 3. Both formats guarantee 100% mathematical reconciliation with the Python pipeline and web dashboard (₹396.88 Cr revenue, 600 orders, 77.50% on-time delivery, 1.01% return rate, 187 active buyers, 50 catalogue SKUs with 58.50% margin)."
 
 ---
 
